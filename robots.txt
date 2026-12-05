@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://grigoryanart17-arch.github.io/kontent-seo/sitemap.xml
