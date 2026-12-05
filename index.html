@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KONTUR MedGeo, Запись пациентов с Яндекс.Карт, ПроДокторов и НаПоправку</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fbf9f5;
+      --surface: #ffffff;
+      --surface-2: #f1ede4;
+      --ink: #0f2426;
+      --muted: #506669;
+      --teal: #0d5c63;
+      --teal-dark: #07383c;
+      --teal-bright: #14b8a6;
+      --mint: #d8f3ee;
+      --coral: #d95d39;
+      --gold: #d97706;
+      --border: rgba(15, 36, 38, 0.11);
+      --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-serif: "Playfair Display", Georgia, serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg); color: var(--ink); font-family: var(--font-sans); line-height: 1.6;
+      overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
+    #scrollProg {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%; z-index: 120;
+      background: linear-gradient(90deg, var(--teal), var(--teal-bright));
+    }
+    .container { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 22px; }
+
+    header {
+      position: sticky; top: 0; z-index: 80;
+      background: rgba(251, 249, 245, 0.88); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border); transition: box-shadow 0.25s;
+    }
+    header.scrolled { box-shadow: 0 10px 30px rgba(15, 36, 38, 0.07); background: rgba(251, 249, 245, 0.96); }
+    .nav { display: flex; justify-content: space-between; align-items: center; min-height: 70px; padding: 10px 0; gap: 14px; }
+    .logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15.5px; color: var(--ink); text-decoration: none; white-space: nowrap; }
+    .logo-cross {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--teal), var(--teal-bright)); color: #fff;
+      display: grid; place-items: center; font-weight: 900; font-size: 18px; flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(13, 92, 99, 0.26);
+    }
+    .nav-links { display: flex; gap: 20px; font-size: 13.5px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 600; white-space: nowrap; transition: color 0.18s; }
+    .nav .btn { white-space: nowrap; flex-shrink: 0; padding: 10px 16px; font-size: 13px; }
+    .nav-links a:hover { color: var(--teal); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 23px; border-radius: 13px; font-size: 14px; font-weight: 700;
+      text-decoration: none; cursor: pointer; border: 1px solid transparent;
+      transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease), background 0.2s, border-color 0.2s;
+    }
+    .btn-teal {
+      background: linear-gradient(135deg, var(--teal), var(--teal-dark)); color: #fff;
+      box-shadow: 0 8px 24px rgba(13, 92, 99, 0.26);
+    }
+    .btn-teal:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(13, 92, 99, 0.36); }
+    .btn-outline { background: transparent; color: var(--teal); border-color: rgba(13, 92, 99, 0.38); }
+    .btn-outline:hover { background: var(--mint); border-color: var(--teal); transform: translateY(-2px); }
+
+    section { padding: 78px 0; }
+    .hero {
+      padding: 64px 0 68px; border-bottom: 1px solid var(--border);
+      background: radial-gradient(circle at 86% 12%, rgba(20, 184, 166, 0.11), transparent 46%),
+                  radial-gradient(circle at 8% 85%, rgba(217, 93, 57, 0.06), transparent 38%);
+    }
+    .hero-grid { display: grid; grid-template-columns: 1.07fr 0.93fr; gap: 40px; align-items: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+      background: var(--mint); color: var(--teal-dark); font-size: 12px; font-weight: 800; margin-bottom: 16px;
+    }
+    .eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); display: inline-block; }
+    h1 { font-family: var(--font-serif); font-size: clamp(29px, 3.6vw, 44px); line-height: 1.12; margin-bottom: 18px; letter-spacing: -0.015em; }
+    h1 em { font-style: italic; color: var(--teal); }
+    h2 { font-family: var(--font-serif); font-size: clamp(25px, 3.1vw, 38px); line-height: 1.15; margin-bottom: 14px; }
+    .lead { font-size: 16.5px; color: var(--muted); margin-bottom: 26px; }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .trust-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); }
+    .trust-row span::before { content: "✓ "; color: var(--teal); font-weight: 900; }
+
+    /* Cost-per-patient 2026 Shock Banner */
+    .shock-bar {
+      margin-top: 40px; padding: 22px 26px; border-radius: 20px;
+      background: var(--surface); border: 1px solid var(--border);
+      box-shadow: 0 16px 40px rgba(15, 36, 38, 0.06);
+      display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; align-items: center;
+    }
+    .cmp-bars { display: grid; gap: 11px; }
+    .cmp-row { display: grid; grid-template-columns: 155px 1fr 98px; align-items: center; gap: 10px; font-size: 12.5px; }
+    .cmp-track { height: 11px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+    .cmp-fill { height: 100%; border-radius: 999px; }
+
+    /* Interactive Clinic Card Before/After */
+    .clinic-preview {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 26px;
+      box-shadow: 0 28px 66px rgba(15, 36, 38, 0.12);
+      position: relative;
+    }
+    .switch-bar { display: flex; gap: 6px; background: var(--surface-2); padding: 5px; border-radius: 13px; margin-bottom: 18px; }
+    .switch-bar button {
+      flex: 1; padding: 10px 12px; border-radius: 10px; border: none; background: transparent;
+      font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; transition: all 0.22s var(--ease);
+    }
+    .switch-bar button.active { background: var(--surface); color: var(--teal); box-shadow: 0 4px 12px rgba(15, 36, 38, 0.1); }
+    .star-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .rating-pill { font-family: var(--font-mono); font-weight: 800; padding: 5px 12px; border-radius: 10px; font-size: 14px; transition: 0.25s; white-space: nowrap; flex-shrink: 0; }
+    .rating-pill.bad { background: rgba(217, 93, 57, 0.14); color: var(--coral); }
+    .rating-pill.good { background: var(--mint); color: var(--teal-dark); box-shadow: 0 0 0 1px rgba(13, 92, 99, 0.18); }
+    .preview-list { list-style: none; display: grid; gap: 9px; font-size: 13.5px; color: var(--muted); margin: 16px 0; }
+    .preview-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .pm-box { background: var(--bg); padding: 12px 14px; border-radius: 12px; }
+    .pm-val { font-family: var(--font-mono); font-size: 23px; font-weight: 800; color: var(--teal); }
+    .pm-val.bad { color: var(--coral); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 26px;
+      transition: transform 0.26s var(--ease), box-shadow 0.26s var(--ease), border-color 0.26s;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 20px 44px rgba(15, 36, 38, 0.08); border-color: rgba(13, 92, 99, 0.28); }
+    .card.highlight { border: 2px solid var(--teal); background: linear-gradient(180deg, rgba(13, 92, 99, 0.045), #ffffff); box-shadow: 0 20px 46px rgba(13, 92, 99, 0.1); }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 4px 11px; border-radius: 999px; background: var(--mint); color: var(--teal-dark); margin-bottom: 12px;
+    }
+    .badge.coral { background: rgba(217, 93, 57, 0.14); color: #a73a1c; }
+    .card h3 { font-family: var(--font-serif); font-size: 20px; margin-bottom: 10px; }
+    .card p, .card li { font-size: 14px; color: var(--muted); }
+    .card ul { padding-left: 18px; display: grid; gap: 7px; }
+
+    /* Clinic Calculator */
+    .calc-panel {
+      background: linear-gradient(155deg, var(--teal-dark), #0c4d53);
+      color: #f8fbfb; border-radius: 26px; padding: 38px;
+      box-shadow: 0 30px 70px rgba(7, 56, 60, 0.28);
+    }
+    .calc-panel p { color: #c4dfdf; }
+    .calc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 22px 0; }
+    .calc-grid label { display: flex; justify-content: space-between; font-size: 12.5px; color: #c4dfdf; margin-bottom: 6px; }
+    .calc-grid label b { color: #7ce0d3; font-family: var(--font-mono); }
+    .calc-grid input[type="number"] {
+      width: 100%; padding: 11px 14px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.08); color: #fff; font-family: var(--font-mono); font-size: 14px;
+    }
+    .calc-grid input[type="range"] { width: 100%; accent-color: #5eead4; margin-top: 6px; cursor: pointer; }
+    .calc-out { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .calc-kpi { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 20px; }
+    .calc-kpi strong { font-family: var(--font-mono); font-size: 28px; color: #7ce0d3; display: block; margin-bottom: 5px; }
+
+    /* Tabs */
+    .tab-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0; }
+    .tab-btn {
+      padding: 11px 18px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 13.5px; font-weight: 700; cursor: pointer; transition: 0.2s;
+    }
+    .tab-btn:hover { border-color: var(--teal); color: var(--teal); }
+    .tab-btn.active { background: var(--teal); color: #fff; border-color: var(--teal); box-shadow: 0 6px 18px rgba(13, 92, 99, 0.24); }
+
+    .price-num { font-family: var(--font-mono); font-size: 29px; font-weight: 800; color: var(--teal); margin: 8px 0 4px; }
+    .upsell-banner {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 28px;
+      display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+      box-shadow: 0 14px 36px rgba(15, 36, 38, 0.06);
+    }
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .field input, .field select {
+      width: 100%; padding: 12px 14px; border-radius: 11px; border: 1px solid var(--border); background: var(--bg); font-size: 14px; font-family: var(--font-sans);
+    }
+    .field input:focus { outline: none; border-color: var(--teal); background: #fff; }
+
+    .float-cta {
+      position: fixed; right: 22px; bottom: 22px; z-index: 75;
+      background: var(--teal-dark); color: #fff; border-radius: 999px; padding: 10px 12px 10px 18px;
+      display: flex; align-items: center; gap: 12px; box-shadow: 0 18px 44px rgba(7, 56, 60, 0.34);
+      transform: translateY(130%); opacity: 0; pointer-events: none; transition: 0.35s var(--ease);
+    }
+    .float-cta.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
+    .float-cta .btn { padding: 8px 16px; border-radius: 999px; background: var(--teal-bright); color: #052e2b; font-size: 13px; }
+
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.65s var(--ease), transform 0.65s var(--ease); }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+    footer { padding: 34px 0; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+    .foot-flex { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .logo { white-space: normal; font-size: 14px; }
+      .nav .btn { padding: 8px 12px; font-size: 12px; }
+      .hero-grid, .shock-bar, .grid-2, .grid-3, .calc-grid, .calc-out { grid-template-columns: 1fr; }
+      .cmp-row { grid-template-columns: 1fr; gap: 5px; }
+      section { padding: 50px 0; }
+      .calc-panel { padding: 22px; }
+      .float-cta { left: 16px; right: 16px; bottom: 14px; justify-content: space-between; font-size: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+  </style>
+</head>
+<body>
+  <div id="scrollProg"></div>
+  <header id="topHeader">
+    <div class="container nav">
+      <a href="#" class="logo"><span class="logo-cross">+</span> KONTUR · MedGeo</a>
+      <nav class="nav-links">
+        <a href="#leaks">Где теряются пациенты</a>
+        <a href="#calc">Расчёт потерь</a>
+        <a href="#system">Методика 2А-Мед</a>
+        <a href="#pricing">Тарифы</a>
+        <a href="#audit">Видеоаудит за 24 ч</a>
+      </nav>
+      <a href="#audit" class="btn btn-teal">Аудит клиники бесплатно</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow"><i></i> Только медицинские клиники и стоматологии · 2А-Мед</span>
+          <h1>Загрузите кресла и кабинеты первичными пациентами с <em>Яндекс.Карт и ПроДокторов</em>, белыми методами</h1>
+          <p class="lead">Переводим прайс на язык пациента, удерживаем рейтинг клиники и каждого врача на уровне 4.7–5.0 без списаний антифрода, оспариваем заказные «единицы» и останавливаем двойную переплату агрегаторам за повторных пациентов.</p>
+          <div class="hero-ctas">
+            <a href="#audit" class="btn btn-teal">Получить видеоаудит карточек бесплатно </a>
+            <a href="#calc" class="btn btn-outline">Посчитать потери записей</a>
+          </div>
+          <div class="trust-row">
+            <span>Без ботов и накрутки отзывов</span>
+            <span>Бюджеты площадок платите напрямую</span>
+            <span>Без годовых контрактов</span>
+          </div>
+        </div>
+
+        <div class="clinic-preview">
+          <div class="switch-bar" id="prevSwitch">
+            <button class="active" data-mode="after">После переупаковки (ТОП-3)</button>
+            <button data-mode="before">Сейчас у 80% клиник</button>
+          </div>
+          <div class="star-row">
+            <div>
+              <strong id="pName" style="font-size: 17px;">Стоматология Династия (пример упаковки)</strong>
+              <div id="pGeo" style="font-size: 12.5px; color: var(--muted);">Яндекс.Карты + 2ГИС + ПроДокторов · «Хорошее место»</div>
+            </div>
+            <span class="rating-pill good" id="pRating">★ 4.9 (184)</span>
+          </div>
+          <ul class="preview-list" id="pBullets">
+            <li>✓ Прайс на языке пациента: «Имплантация под ключ», «Удаление зуба мудрости без боли»</li>
+            <li>✓ Профили всех врачей заполнены выше порога доверия 4.7★ (клиника + доктора)</li>
+            <li>✓ Белый QR-сбор отзывов с антифрод-гигиеной + удалены 4 заказные 1★</li>
+            <li>✓ Прямая запись в МИС без переманивания на странице</li>
+          </ul>
+          <div class="preview-metrics">
+            <div class="pm-box">
+              <div class="pm-val" id="pCalls">+42 записи/м</div>
+              <div style="font-size: 12px; color: var(--muted);">целевых обращений с карт и порталов</div>
+            </div>
+            <div class="pm-box">
+              <div class="pm-val" id="pCpl">~890 ₽</div>
+              <div style="font-size: 12px; color: var(--muted);">ориентир цены первичного пациента</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="shock-bar reveal">
+        <div>
+          <span class="badge coral" style="margin-bottom:8px;">Реалии медмаркетинга РФ · 2026</span>
+          <h3 style="font-family:var(--font-serif); font-size:21px; margin-bottom:6px;">Месяц ведения Карт и ПроДокторов стоит как 1–2 пациента из перегретого Директа</h3>
+          <p style="font-size:13.5px; color:var(--muted);">В мегаполисах первичный пациент из контекста обходится до 25–26 000 ₽ ещё до оплаты лечения, и перед визитом он всё равно проверяет ФИО врача на картах и порталах.</p>
+        </div>
+        <div class="cmp-bars">
+          <div class="cmp-row">
+            <span style="font-weight:700; color:var(--coral);">Яндекс.Директ (МСК/СПб)</span>
+            <div class="cmp-track"><div class="cmp-fill" style="width:100%; background:linear-gradient(90deg, #f97316, var(--coral));"></div></div>
+            <strong style="font-family:var(--font-mono); color:var(--coral); text-align:right;">до 26 000 ₽</strong>
+          </div>
+          <div class="cmp-row">
+            <span style="font-weight:700; color:var(--gold);">Агрегатор без сверки</span>
+            <div class="cmp-track"><div class="cmp-fill" style="width:24%; background:linear-gradient(90deg, #fbbf24, #d97706);"></div></div>
+            <strong style="font-family:var(--font-mono); color:var(--gold); text-align:right;">3 200+ ₽</strong>
+          </div>
+          <div class="cmp-row">
+            <span style="font-weight:700; color:var(--teal);">Я.Карты + ПроДокторов</span>
+            <div class="cmp-track"><div class="cmp-fill" style="width:9%; background:linear-gradient(90deg, var(--teal), var(--teal-bright));"></div></div>
+            <strong style="font-family:var(--font-mono); color:var(--teal); text-align:right;">~890–1 400 ₽</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="leaks" class="reveal">
+    <div class="container">
+      <h2>4 проблемы, из-за которых «показы идут», а записи уходят соседним клиникам</h2>
+      <div class="grid-2" style="margin-top: 22px;">
+        <div class="card">
+          <span class="badge coral">Проверка ФИО врача (порог 4.7★)</span>
+          <h3>Пациент «гуглит» доктора, и уходит к соседу</h3>
+          <p>Перед имплантацией или дорогим приёмом пациент копирует ФИО врача с вашего сайта и смотрит все порталы. Если хоть на одной площадке рейтинг ниже 4.7 или старые фото, запись срывается.</p>
+        </div>
+        <div class="card">
+          <span class="badge coral">Опрос Vademecum (РФ)</span>
+          <h3>71% клиник переплачивают агрегаторам</h3>
+          <p>Площадки выставляют счёт как за нового лида даже за вашего повторного пациента, а на недонастроенной странице показывают рекламу конкурентов прямо поверх ваших врачей.</p>
+        </div>
+        <div class="card">
+          <span class="badge coral">Антифрод и «голые» единицы</span>
+          <h3>Списание отзывов и риск бана</h3>
+          <p>Дешёвые покупные отзывы с бирж сносит алгоритм, а просьба к пациенту написать отзыв с Wi-Fi клиники роняет рейтинг в теневой бан.</p>
+        </div>
+        <div class="card">
+          <span class="badge coral">Стык с колл-центром</span>
+          <h3>Слив до 30–80% звонков на ресепшн</h3>
+          <p>Администраторы перезванивают через 20 минут и отвечают «от 3 000 ₽» без предложения окна к врачу, клиника винит рекламу, теряя уже пришедших пациентов.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="calc" class="reveal">
+    <div class="container">
+      <div class="calc-panel">
+        <span class="badge">Калькулятор клиники</span>
+        <h2 style="color: #fff;">Сколько первичной выручки уходит мимо расписания каждый месяц?</h2>
+        <p style="font-size: 14px;">Подвигайте ползунки под вашу клинику, чтобы оценить потенциал белой оптимизации карт и сверки списаний агрегаторов.</p>
+        <div class="calc-grid">
+          <div>
+            <label>Филиалов в работе <b id="lblBr">1</b></label>
+            <input type="number" id="mBranches" value="1" min="1" max="30" />
+            <input type="range" id="mBranchesR" min="1" max="10" value="1" />
+          </div>
+          <div>
+            <label>Средний чек лечения <b id="lblChk">18 000 ₽</b></label>
+            <input type="number" id="mCheck" value="18000" min="2000" step="1000" />
+            <input type="range" id="mCheckR" min="3000" max="65000" step="1000" value="18000" />
+          </div>
+          <div>
+            <label>Бюджет на агрегаторы/м <b id="lblAgg">90 000 ₽</b></label>
+            <input type="number" id="mAgg" value="90000" min="0" step="5000" />
+            <input type="range" id="mAggR" min="0" max="350000" step="5000" value="90000" />
+          </div>
+        </div>
+        <div class="calc-out">
+          <div class="calc-kpi">
+            <strong id="outAdd">+18–30 записей</strong>
+            <p style="font-size: 13px;">реалистичный прирост первичных обращений за 1–3 мес. по району</p>
+          </div>
+          <div class="calc-kpi">
+            <strong id="outDup">~22 500 ₽/м</strong>
+            <p style="font-size: 13px;">средняя переплата агрегаторам за повторных (до 25% бюджета)</p>
+          </div>
+          <div class="calc-kpi" style="border-color: rgba(124,224,211,0.4); background: rgba(124,224,211,0.12);">
+            <strong id="outRev">+432 000 ₽/м</strong>
+            <p style="font-size: 13px;">потенциал дополнительной выручки при консервативной доходимости</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="system" class="reveal">
+    <div class="container">
+      <h2>Что именно мы делаем за первые 14–30 дней</h2>
+      <div class="tab-row" id="medTabs">
+        <button class="tab-btn active" data-tab="maps">Яндекс.Карты и 2ГИС</button>
+        <button class="tab-btn" data-tab="agg">ПроДокторов и НаПоправку</button>
+        <button class="tab-btn" data-tab="serm">Антифрод и оспаривание негатива</button>
+      </div>
+      <div class="card highlight" id="medTabContent">
+        <h3>Яндекс.Карты и 2ГИС: переупаковка прайса и витрины</h3>
+        <ul style="margin-top: 10px;">
+          <li>Прописываем услуги «на языке пациента» (запросы по симптомам и процедурам вместо сухих кодов номенклатуры).</li>
+          <li>Выверяем рубрики, атрибуты («своя парковка», ДМС, рассрочка), геолокацию входа и фото-ТЗ врачей/оборудования.</li>
+          <li>Настраиваем прямую онлайн-запись из карточки и сторис с акциями на высокомаржинальные приёмы.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+    <section id="cases" class="reveal" style="padding-top: 16px;">
+    <div class="container">
+      <span class="eyebrow"><i></i> Подтверждённые результаты в частной медицине</span>
+      <h2>Реальные кейсы и цифры практики</h2>
+      <div class="grid-2" style="margin-top: 18px;">
+        <div class="card highlight">
+          <span class="badge">Яндекс Карты · Иркутск</span>
+          <h3>Стоматология Династия (выручка 8 млн руб. с Карт)</h3>
+          <p><strong>Задача:</strong> мёртвая карточка в радиусе 1 км от 3 конкурентов (включая крупную сеть), прошлый подрядчик не обновлял каталог и отзывы.<br/><strong>Сделано:</strong> пересобрали каталог услуг под запросы пациентов, запустили продающие истории под имплантацию, белый сбор отзывов с ключевыми словами и получили метку Хорошее место.<br/><strong>Итог:</strong> <strong style="color:var(--teal);">512 лидов по 845 руб., 154 оплативших пациента и 8 006 177 руб. выручки</strong> с Яндекс Карт.</p>
+        </div>
+        <div class="card highlight">
+          <span class="badge">Сеть из 5 клиник · 12 направлений</span>
+          <h3>Системный рост первичных приёмов и органики</h3>
+          <p><strong>Задача:</strong> увеличить поток первичных пациентов без раздувания цены привлечения и закрыть потери на пути до записи.<br/><strong>Сделано:</strong> выстроили связку локального привлечения, посадочных страниц, прайсов и контроля обработки обращений.<br/><strong>Итог за 12 месяцев:</strong> состоявшиеся первичные приёмы выросли с <strong style="color:var(--teal);">1 180 до 1 610 в месяц (+36%)</strong>, стоимость приёма снижена на <strong style="color:var(--teal);">18%</strong>, органический поиск вырос на <strong style="color:var(--teal);">+68%</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+    <section id="pricing" class="reveal" style="background: var(--surface-2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <h2>Тарифы для клиник (бюджеты площадок вы платите напрямую)</h2>
+      <p style="color: var(--muted);">Никаких скрытых накруток на пополнение Яндекс Бизнеса и ПроДокторов. Вы оплачиваете фиксированный гонорар студии по договору на ИП, а рекламные балансы контролируете в своих кабинетах.</p>
+      <div class="grid-3" style="margin-top: 22px;">
+        <div class="card">
+          <span class="badge">Шаг 1 · Быстрый поток за 30..45 дней</span>
+          <h3>Карты и Агрегаторы (2А)</h3>
+          <div class="price-num">35 000 руб./м</div>
+          <p style="font-size: 12.5px; margin-bottom: 12px;">1 клиника · 100% предоплата · Сетевой комбо-тариф от 45 000 руб./м</p>
+          <ul>
+            <li>Полная упаковка Яндекс Карт, 2ГИС, ПроДокторов и НаПоправку</li>
+            <li>Пересборка прайса и витрины услуг на языке пациента</li>
+            <li>Белый QR-сбор отзывов и ответы под ключевые запросы</li>
+            <li>Юридическое оспаривание фейковых единиц и еженедельный отчёт</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="badge">Отдельный продукт · Поиск и YMYL</span>
+          <h3>Медицинское SEO и гео-поиск (2Б)</h3>
+          <div class="price-num">60 000 руб./м</div>
+          <p style="font-size: 12.5px; margin-bottom: 12px;">Прямой трафик на сайт клиники без комиссий агрегаторам</p>
+          <ul>
+            <li>Глубокий технический, YMYL/E-E-A-T и гео-аудит сайта</li>
+            <li>Микроразметка MedicalClinic, FAQPage и видимость в ответах Алисы</li>
+            <li>10..15 коммерческих посадочных страниц под маржинальные услуги и районы</li>
+            <li>Отчётность в реальных звонках, маршрутах и записях</li>
+          </ul>
+        </div>
+        <div class="card highlight">
+          <span class="badge coral">Флагман · Полный захват спроса</span>
+          <h3>Пакет Карты + Агрегаторы + SEO/GEO</h3>
+          <div class="price-num">75 000 руб./м</div>
+          <p style="font-size: 12.5px; margin-bottom: 12px;">Максимальная окупаемость · Экономия 20 000 руб./м к раздельному ведению</p>
+          <ul>
+            <li><strong>Всё из пакета Карты и Агрегаторы (2А)</strong></li>
+            <li><strong>Всё из пакета Медицинское SEO и гео-поиск (2Б)</strong></li>
+            <li>Сквозная синхронизация прайса, врачей, отзывов и онлайн-записи МИС</li>
+            <li>Защита от двойных списаний агрегаторов за повторных пациентов</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="audit" class="reveal">
+    <div class="container grid-2" style="align-items: center;">
+      <div>
+        <span class="eyebrow"><i></i> Бесплатный персональный видеоаудит за 24 ч</span>
+        <h2>Получите 5-минутный видеоразбор вашей клиники против топ-3 соседей в радиусе 2 км</h2>
+        <p class="lead">Покажем на экране и цифрах: какие формулировки прайса уводят пациентов, у каких врачей рейтинг просел ниже 4.7 и где вы переплачиваете агрегаторам.</p>
+      </div>
+      <form class="card" id="medForm" style="box-shadow: 0 22px 50px rgba(15,36,38,0.08);">
+        <div class="field">
+          <label>Название клиники и город</label>
+          <input type="text" required placeholder="Например: Клиника ДентПлюс, Казань" />
+        </div>
+        <div class="field">
+          <label>Ссылка на Яндекс.Карты / ПроДокторов (или сайт)</label>
+          <input type="text" required placeholder="https://yandex.ru/maps/..." />
+        </div>
+        <div class="field">
+          <label>Контакт для отправки разбора (Telegram / WhatsApp)</label>
+          <input type="text" required placeholder="@username или +7..." />
+        </div>
+        <button type="submit" class="btn btn-teal" style="width: 100%;">Получить бесплатный разбор в Telegram</button>
+        <a href="https://t.me/papochkaaaaa" target="_blank" rel="noopener" class="btn btn-outline" style="width: 100%; margin-top: 8px; text-align: center; justify-content: center;">Написать напрямую в @papochkaaaaa</a>
+        <p id="medOk" style="display:none; margin-top:10px; color:var(--teal); font-weight:700; font-size:13.5px;">Открываем Telegram @papochkaaaaa с готовым текстом заявки на разбор вашей клиники.</p>
+      </form>
+    </div>
+  </section>
+
+  <div class="float-cta" id="floatCta">
+    <span>Бесплатный 5-мин видеоаудит клиники</span>
+    <a href="#audit" class="btn">Забрать </a>
+  </div>
+
+  <footer>
+    <div class="container foot-flex">
+      <span><strong>KONTUR · MedGeo</strong>, профильная студия медицинского геомаркетинга и репутации (РФ)</span>
+      <span>100% белые методы · Закон о рекламе 38-ФЗ</span>
+    </div>
+  </footer>
+
+  <script>
+    const PREV = {
+      after: {
+        name: 'Стоматология Династия (пример упаковки)',
+        geo: 'Яндекс.Карты + 2ГИС + ПроДокторов · «Хорошее место»',
+        rating: '★ 4.9 (184)', bad: false,
+        bullets: [
+          '✓ Прайс на языке пациента: «Имплантация под ключ», «Удаление зуба мудрости без боли»',
+          '✓ Профили всех врачей заполнены выше порога доверия 4.7★ (клиника + доктора)',
+          '✓ Белый QR-сбор отзывов с антифрод-гигиеной + удалены 4 заказные 1★',
+          '✓ Прямая запись в МИС без переманивания на странице'
+        ],
+        calls: '+42 записи/м', cpl: '~890 ₽'
+      },
+      before: {
+        name: 'Типовая карточка клиники до упаковки',
+        geo: 'Заполнено 48% · Нет привязки к врачам и онлайн-записи',
+        rating: '★ 4.1 (26)', bad: true,
+        bullets: [
+          '✕ Прайс из приказа Минздрава («Приём-осмотр-консультация») и «цена по запросу»',
+          '✕ 3 старых фото без входа, пациенты путаются во дворах',
+          '✕ Висят 2 неотвеченные 1★, рейтинг хирурга ниже 4.7 на порталах',
+          '✕ На странице клиники крутится реклама конкурентов, двойные счета агрегаторов'
+        ],
+        calls: '7 записей/м', cpl: '3 100+ ₽'
+      }
+    };
+    document.querySelectorAll('#prevSwitch button').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#prevSwitch button').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        const d = PREV[b.dataset.mode];
+        document.getElementById('pName').textContent = d.name;
+        document.getElementById('pGeo').textContent = d.geo;
+        const rp = document.getElementById('pRating');
+        rp.textContent = d.rating;
+        rp.className = 'rating-pill ' + (d.bad ? 'bad' : 'good');
+        document.getElementById('pBullets').innerHTML = d.bullets.map(t => `<li>${t}</li>`).join('');
+        const pc = document.getElementById('pCalls'); pc.textContent = d.calls; pc.className = 'pm-val ' + (d.bad ? 'bad' : '');
+        const pl = document.getElementById('pCpl'); pl.textContent = d.cpl; pl.className = 'pm-val ' + (d.bad ? 'bad' : '');
+      });
+    });
+
+    function bindMed(nId, rId) {
+      const n = document.getElementById(nId), r = document.getElementById(rId);
+      n.addEventListener('input', () => { r.value = n.value; calcMed(); });
+      r.addEventListener('input', () => { n.value = r.value; calcMed(); });
+    }
+    bindMed('mBranches', 'mBranchesR'); bindMed('mCheck', 'mCheckR'); bindMed('mAgg', 'mAggR');
+
+    function calcMed() {
+      const br = Math.max(1, Number(document.getElementById('mBranches').value) || 1);
+      const chk = Math.max(2000, Number(document.getElementById('mCheck').value) || 18000);
+      const agg = Math.max(0, Number(document.getElementById('mAgg').value) || 90000);
+      document.getElementById('lblBr').textContent = br;
+      document.getElementById('lblChk').textContent = chk.toLocaleString('ru-RU') + ' ₽';
+      document.getElementById('lblAgg').textContent = agg.toLocaleString('ru-RU') + ' ₽';
+      const low = br * 18, high = br * 30;
+      const dup = Math.round(agg * 0.25);
+      const rev = Math.round(((low + high) / 2) * chk);
+      document.getElementById('outAdd').textContent = `+${low}–${high} записей`;
+      document.getElementById('outDup').textContent = `~${dup.toLocaleString('ru-RU')} ₽/м`;
+      document.getElementById('outRev').textContent = `+${rev.toLocaleString('ru-RU')} ₽/м`;
+    }
+    calcMed();
+
+    const MED_TABS = {
+      maps: `<h3>Яндекс.Карты и 2ГИС: переупаковка прайса и витрины</h3><ul style="margin-top:10px;"><li>Прописываем услуги «на языке пациента» (запросы по симптомам и процедурам вместо сухих кодов номенклатуры).</li><li>Выверяем рубрики, атрибуты («своя парковка», ДМС, рассрочка), геолокацию входа и фото-ТЗ врачей/оборудования.</li><li>Настраиваем прямую онлайн-запись из карточки и сторис с акциями на высокомаржинальные приёмы.</li></ul>`,
+      agg: `<h3>ПроДокторов, НаПоправку и СберЗдоровье: защита маржи клиники</h3><ul style="margin-top:10px;"><li>Упаковываем профили клиники и каждого врача (итоговый рейтинг клиники наполовину формируется оценками врачей).</li><li>Оптимизируем ставки Спецразмещения и отключаем показ чужой рекламы на странице вашей клиники.</li><li>Внедряем для администраторов чек-лист сверки дублей, чтобы не платить дважды за своих повторных пациентов.</li></ul>`,
+      serm: `<h3>Антифрод-сбор отзывов и юридическое удаление фейков</h3><ul style="margin-top:10px;"><li>Внедряем легальные QR-стойки и бережные сценарии запроса в мессенджере с антифрод-гигиеной (без списаний за общий Wi-Fi клиники).</li><li>Отвечаем на отзывы с заботой и правильной терминологией услуг.</li><li>Готовим юридически аргументированные жалобы с документами из МИС на заказные «единицы» конкурентов.</li></ul>`
+    };
+    document.querySelectorAll('#medTabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#medTabs button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('medTabContent').innerHTML = MED_TABS[btn.dataset.tab];
+      });
+    });
+
+    document.getElementById('medForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const inputs = e.target.querySelectorAll('input');
+      const clinic = (inputs[0]?.value || '').trim();
+      const link = (inputs[1]?.value || '').trim();
+      const contact = (inputs[2]?.value || '').trim();
+      const msg = `Добрый день! Нужен бесплатный разбор клиники: ${clinic}. Ссылка: ${link}. Контакт: ${contact}`;
+      document.getElementById('medOk').style.display = 'block';
+      window.open('https://t.me/papochkaaaaa?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    });
+
+    const prog = document.getElementById('scrollProg'), hdr = document.getElementById('topHeader'), fc = document.getElementById('floatCta');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      prog.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
+      hdr.classList.toggle('scrolled', window.scrollY > 20);
+      fc.classList.toggle('show', window.scrollY > 540);
+    }, { passive: true });
+    const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { threshold: 0.08 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  </script>
+</body>
+</html>
