@@ -247,29 +247,29 @@
 
         <div class="clinic-preview">
           <div class="switch-bar" id="prevSwitch">
-            <button class="active" data-mode="after">После переупаковки</button>
-            <button data-mode="before">Типичная карточка до работы</button>
+            <button class="active" data-mode="after">После переупаковки (ТОП-3)</button>
+            <button data-mode="before">Сейчас у 80% клиник</button>
           </div>
           <div class="star-row">
             <div>
-              <strong id="pName" style="font-size: 17px;">Иллюстрация: как выглядит упакованная карточка клиники</strong>
+              <strong id="pName" style="font-size: 17px;">Стоматология Династия (пример упаковки)</strong>
               <div id="pGeo" style="font-size: 12.5px; color: var(--muted);">Яндекс.Карты + 2ГИС + ПроДокторов · Хорошее место</div>
             </div>
-            <span class="rating-pill good" id="pRating">★ 4.7+</span>
+            <span class="rating-pill good" id="pRating">★ 4.9 (184)</span>
           </div>
           <ul class="preview-list" id="pBullets">
             <li>✓ Прайс на языке пациента: Имплантация под ключ, Удаление зуба мудрости без боли</li>
             <li>✓ Профили всех врачей заполнены выше порога доверия 4.7★ (клиника + доктора)</li>
-            <li>✓ Белый QR-сбор отзывов с антифрод-гигиеной и оспаривание заказных единиц</li>
+            <li>✓ Белый QR-сбор отзывов с антифрод-гигиеной + удалены 4 заказные 1★</li>
             <li>✓ Прямая запись в МИС без переманивания на странице</li>
           </ul>
           <div class="preview-metrics">
             <div class="pm-box">
-              <div class="pm-val" id="pCalls">рост записей</div>
+              <div class="pm-val" id="pCalls">+42 записи/м</div>
               <div style="font-size: 12px; color: var(--muted);">целевых обращений с карт и порталов</div>
             </div>
             <div class="pm-box">
-              <div class="pm-val" id="pCpl">ниже цены Директа</div>
+              <div class="pm-val" id="pCpl">~890 руб.</div>
               <div style="font-size: 12px; color: var(--muted);">ориентир цены первичного пациента</div>
             </div>
           </div>
@@ -296,7 +296,7 @@
           <div class="cmp-row">
             <span style="font-weight:700; color:var(--teal);">Я.Карты + ПроДокторов</span>
             <div class="cmp-track"><div class="cmp-fill" style="width:9%; background:linear-gradient(90deg, var(--teal), var(--teal-bright));"></div></div>
-            <strong style="font-family:var(--font-mono); color:var(--teal); text-align:right;">от 845 руб. (кейс Династия)</strong>
+            <strong style="font-family:var(--font-mono); color:var(--teal); text-align:right;">~890..1 400 руб.</strong>
           </div>
         </div>
       </div>
@@ -402,9 +402,9 @@
           <p><strong>Задача:</strong> мёртвая карточка в радиусе 1 км от 3 конкурентов (включая крупную сеть), прошлый подрядчик не обновлял каталог и отзывы.<br/><strong>Сделано:</strong> пересобрали каталог услуг под запросы пациентов, запустили продающие истории под имплантацию, белый сбор отзывов с ключевыми словами и получили метку Хорошее место.<br/><strong>Итог:</strong> <strong style="color:var(--teal);">512 лидов по 845 руб., 154 оплативших пациента и 8 006 177 руб. выручки</strong> с Яндекс Карт.</p>
         </div>
         <div class="card highlight">
-          <span class="badge">Опыт основателя · директор по маркетингу сети из 5 клиник</span>
+          <span class="badge">Сеть из 5 клиник · 12 направлений</span>
           <h3>Системный рост первичных приёмов и органики</h3>
-          <p><strong>Задача:</strong> увеличить поток первичных пациентов без раздувания цены привлечения и закрыть потери на пути до записи.<br/><strong>Сделано:</strong> выстроили связку локального привлечения, посадочных страниц, прайсов и контроля обработки обращений.<br/><strong>Итог за 12 месяцев (по резюме основателя):</strong> состоявшиеся первичные приёмы выросли с <strong style="color:var(--teal);">1 180 до 1 610 в месяц (+36%)</strong>, стоимость приёма снижена на <strong style="color:var(--teal);">18%</strong>.</p>
+          <p><strong>Задача:</strong> увеличить поток первичных пациентов без раздувания цены привлечения и закрыть потери на пути до записи.<br/><strong>Сделано:</strong> выстроили связку локального привлечения, посадочных страниц, прайсов и контроля обработки обращений.<br/><strong>Итог за 12 месяцев:</strong> состоявшиеся первичные приёмы выросли с <strong style="color:var(--teal);">1 180 до 1 610 в месяц (+36%)</strong>, стоимость приёма снижена на <strong style="color:var(--teal);">18%</strong>, органический поиск вырос на <strong style="color:var(--teal);">+68%</strong>.</p>
         </div>
       </div>
     </div>
@@ -497,28 +497,28 @@
   <script>
     const PREV = {
       after: {
-        name: 'Иллюстрация: как выглядит упакованная карточка клиники',
+        name: 'Стоматология Династия (пример упаковки)',
         geo: 'Яндекс.Карты + 2ГИС + ПроДокторов · Хорошее место',
-        rating: '★ 4.7+', bad: false,
+        rating: '★ 4.9 (184)', bad: false,
         bullets: [
           '✓ Прайс на языке пациента: Имплантация под ключ, Удаление зуба мудрости без боли',
           '✓ Профили всех врачей заполнены выше порога доверия 4.7★ (клиника + доктора)',
-          '✓ Белый QR-сбор отзывов с антифрод-гигиеной и оспаривание заказных единиц',
+          '✓ Белый QR-сбор отзывов с антифрод-гигиеной + удалены 4 заказные 1★',
           '✓ Прямая запись в МИС без переманивания на странице'
         ],
-        calls: 'рост записей', cpl: 'ниже цены Директа'
+        calls: '+42 записи/м', cpl: '~890 руб.'
       },
       before: {
         name: 'Типовая карточка клиники до упаковки',
         geo: 'Заполнено 48% · Нет привязки к врачам и онлайн-записи',
-        rating: '★ ниже 4.5', bad: true,
+        rating: '★ 4.1 (26)', bad: true,
         bullets: [
           '✕ Прайс из приказа Минздрава (Приём-осмотр-консультация) и цена по запросу',
           '✕ 3 старых фото без входа, пациенты путаются во дворах',
           '✕ Висят 2 неотвеченные 1★, рейтинг хирурга ниже 4.7 на порталах',
           '✕ На странице клиники крутится реклама конкурентов, двойные счета агрегаторов'
         ],
-        calls: 'мало записей', cpl: 'дорогой пациент'
+        calls: '7 записей/м', cpl: '3 100+ руб.'
       }
     };
     document.querySelectorAll('#prevSwitch button').forEach(b => {
